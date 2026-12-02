@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Egg Business Manager</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--btn-ink:#fff;--bg:#f6f7f4;--card:#fff;--ink:#1d2a23;--mute:#5d6b63;--line:#dfe4dd;--yolk:#e9a60f;--yolk-ink:#2b2000;--green:#2f6b4f;--red:#b42318;--redbg:#fdecea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b2420;--ink:#eaf0ec;--mute:#9aa9a0;--line:#2c3832;--yolk:#f0b429;--yolk-ink:#2b2000;--green:#6fcf9d;--red:#ff8a7a;--redbg:#3a1d1a;--btn-ink:#0d1a13;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b2420;--ink:#eaf0ec;--mute:#9aa9a0;--line:#2c3832;--yolk:#f0b429;--yolk-ink:#2b2000;--green:#6fcf9d;--red:#ff8a7a;--redbg:#3a1d1a;--btn-ink:#0d1a13;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:16px;max-width:960px;margin-inline:auto}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+h1{font-size:1.9rem}h2{font-size:1.15rem;margin-bottom:10px}h3{font-size:.95rem;color:var(--mute);font-weight:500}
+header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.big{font:700 2rem "Bricolage Grotesque",system-ui,sans-serif;margin:4px 0}
+.hero{background:var(--yolk);color:var(--yolk-ink);border-color:transparent}.hero h3{color:var(--yolk-ink);opacity:.75}
+label{display:block;font-size:.82rem;font-weight:600;margin-top:10px}
+input,select{width:100%;padding:9px 10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;box-sizing:border-box}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;background:var(--green);color:var(--btn-ink)}
+button.full{width:100%;margin-top:14px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.warn{background:var(--red);color:var(--btn-ink)}
+button.sm{padding:5px 9px;font-size:.8rem}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--yolk);outline-offset:2px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.low{color:var(--red);font-weight:700}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--yolk)}
+.banner{display:none;background:var(--redbg);color:var(--red);border:1px solid var(--red);border-radius:12px;padding:14px;margin-bottom:14px}
+.banner .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts{display:flex;gap:6px}
+.empty{color:var(--mute);padding:8px 0}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:380px;width:calc(100% - 32px);max-height:calc(100dvh - 24px);overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+button.switch{width:58px;height:34px;padding:0;border-radius:17px;background:var(--line);border:1px solid var(--mute);position:relative;flex:none}
+button.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--yolk);transition:transform .2s}
+button.switch[aria-pressed="true"]::after{transform:translateX(24px)}
+@media (prefers-reduced-motion:reduce){button.switch::after{transition:none}}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);z-index:50;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}
+</style>
+</head>
+<body>
+<header><h1>Egg Business Manager</h1><div class="acts" style="align-items:center"><small id="today" style="color:var(--mute)"></small><button id="themeBtn" class="switch" type="button" role="switch" aria-label="Dark mode" aria-pressed="false"></button></div></header>
+
+<div id="syncState" style="color:var(--mute);font-size:.82rem;margin:-8px 0 12px">Cloud sync: connecting…</div>
+
+<div id="saveWarn" class="banner" role="alert">
+  <strong>Couldn’t save your last entry.</strong> Your phone storage may be full. Free up some space, then export a backup now so nothing is lost.
+  <div class="acts"><button class="warn" id="btnWarnExport">Export backup (CSV)</button></div>
+</div>
+
+<div id="banner" class="banner" role="alert">
+  <strong>Old records found.</strong> <span id="oldText"></span>
+  <div class="acts">
+    <button class="warn" id="btnBackupDel">Download backup and delete</button>
+    <button class="ghost" id="btnKeep">Keep for now</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card hero"><h3>Revenue, last 30 days</h3><div class="big" id="rev">₱0.00</div><small id="sold">0 eggs sold</small></div>
+  <div class="card"><h3>Broken or expired, last 30 days</h3><div class="big" id="loss" style="color:var(--red)">0 eggs</div><small id="lossValue" style="color:var(--mute)"></small></div>
+  <div class="card"><h3>Sales by product, last 30 days</h3><div id="breakdown" class="empty">No sales yet.</div></div>
+  <div class="card" style="grid-column:1/-1"><h2>Stock left</h2><div class="wrap" id="stockBox"></div></div>
+  <div class="card" style="grid-column:1/-1"><h2>Profit and loss, last 30 days</h2><div class="wrap"><table><tbody id="plBody"></tbody></table></div><p id="plText" style="margin:10px 0 4px;font-weight:600"></p><small id="plNote" style="color:var(--mute)"></small></div>
+  <div class="card" style="grid-column:1/-1"><h2>Compare with the previous period</h2><div class="wrap"><table><thead><tr><th></th><th>Last 30 days</th><th id="cmpPrevHead">Previous</th><th>Change</th></tr></thead><tbody id="cmpBody"></tbody></table></div><small id="cmpNote" style="color:var(--mute)"></small></div>
+  <div class="card" style="grid-column:1/-1"><h2>Overall analysis, all time</h2><div class="wrap"><table><thead><tr><th>Month</th><th>Eggs sold</th><th>Eggs lost</th><th>Revenue</th><th>Cost</th><th>Profit</th></tr></thead><tbody id="allBody"></tbody></table></div><small style="color:var(--mute)">These totals are kept even after old records are deleted. Cost includes broken or expired eggs, and shows ₱0 for entries made before you added a cost price.</small></div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Record a sale or loss</h2>
+    <label for="txType">Entry type</label>
+    <select id="txType"><option value="sale">Customer sale</option><option value="loss">Broken or expired</option></select>
+    <label for="txProduct">Product</label><select id="txProduct"></select>
+    <label for="txUnit">Unit</label>
+    <select id="txUnit"><option value="tray">Tray</option><option value="piece">Piece</option></select>
+    <label for="txQty">Quantity</label><input id="txQty" type="number" min="1" value="1">
+    <button class="full" id="btnTx">Save entry</button>
+  </div>
+  <div class="card">
+    <h2>Add a product</h2>
+    <label for="nName">Size</label><select id="nName"><option>Small eggs</option><option>Medium eggs</option><option>Large eggs</option></select>
+    <label for="nTray">Price per tray (₱)</label><input id="nTray" type="number" min="0" step="0.01">
+    <label for="nPiece">Price per piece (₱)</label><input id="nPiece" type="number" min="0" step="0.01">
+    <label for="nCost">Cost per tray (₱), what you pay</label><input id="nCost" type="number" min="0" step="0.01">
+    <label for="nUnit">Starting stock unit</label><select id="nUnit"><option value="tray">Trays</option><option value="piece">Pieces</option></select>
+    <label for="nStock">Starting stock amount</label><input id="nStock" type="number" min="0" step="0.1" value="0">
+    <button class="full" id="btnAdd">Add product</button>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h2>Inventory</h2>
+    <div class="acts"><label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500">Tray size <input id="traySize" type="number" min="1" style="width:70px;margin:0"></label>
+    <button class="ghost sm" id="btnExport">Export all (CSV)</button></div>
+  </div>
+  <div class="wrap"><table><thead><tr><th>Product</th><th>Prices</th><th>Stock</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
+</div>
+
+<div class="card">
+  <h2>Recent activity</h2>
+  <div class="wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Product</th><th>Qty</th><th>Total</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlgConfirm">
+  <h2 id="cTitle">Confirm</h2>
+  <p id="cBody" style="white-space:pre-line;margin:10px 0 0"></p>
+  <div class="row"><button class="ghost" id="cNo">Cancel</button><button id="cOk">Confirm</button></div>
+</dialog>
+
+<dialog id="dlgAsk">
+  <h2 id="aTitle">Are you sure?</h2>
+  <p id="aBody" style="margin:10px 0 0"></p>
+  <div class="row"><button class="ghost" id="aNo">Cancel</button><button id="aOk">Confirm</button></div>
+</dialog>
+
+<dialog id="dlgMsg">
+  <p id="mBody" style="margin:0"></p>
+  <div class="row"><button id="mOk">OK</button></div>
+</dialog>
+
+<dialog id="dlgEdit">
+  <h2 id="eTitle">Edit product</h2>
+  <label for="eName">Name</label><input id="eName">
+  <label for="eTray">Price per tray (₱)</label><input id="eTray" type="number" min="0" step="0.01">
+  <label for="ePiece">Price per piece (₱)</label><input id="ePiece" type="number" min="0" step="0.01">
+  <label for="eMode">Change stock</label><select id="eMode"><option value="add">Add stock</option><option value="remove">Remove stock</option></select>
+  <label for="eUnit">Stock unit</label><select id="eUnit"><option value="tray">Trays</option><option value="piece">Pieces</option></select>
+  <label for="eAdd">How many?</label><input id="eAdd" type="number" min="0" step="0.1" value="0">
+  <label for="eCost">Cost per tray (₱), what you pay</label><input id="eCost" type="number" min="0" step="0.01">
+  <label for="eLow">Low-stock alert (eggs)</label><input id="eLow" type="number" min="0">
+  <div class="row"><button class="ghost" id="eCancel">Cancel</button><button id="eSave">Save changes</button></div>
+</dialog>
+
+<script>
+const KEY = "egg_biz_data_v2", DAY = 864e5;
+const fresh = () => ({ traySize: 30, products: [
+  { id: "p0", name: "Small eggs", trayPrice: 190, piecePrice: 7, stock: 90, low: 60 },
+  { id: "p1", name: "Medium eggs", trayPrice: 210, piecePrice: 8, stock: 150, low: 60 },
+  { id: "p2", name: "Large eggs", trayPrice: 230, piecePrice: 9, stock: 90, low: 60 }], logs: [] });
+let state, editId = null, memory = null;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+if (!state || !Array.isArray(state.products)) state = fresh();
+if (!state.smallAdded) {
+  state.smallAdded = true;
+  if (!state.products.some(p => /small/i.test(p.name)))
+    state.products.unshift({ id: "p0", name: "Small eggs", trayPrice: 190, piecePrice: 7, stock: 0, low: 60 });
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const peso = n => "₱" + Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function save() {
+  state.updatedAt = Date.now(); let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+  $("saveWarn").style.display = ok ? "none" : "block"; queuePush();
+  render();
+}
+$("btnWarnExport").onclick = () => download(state.logs, "egg-all-records.csv");
+const TS = () => state.traySize || 30;
+
+function oldLogs() { const c = Date.now() - 30 * DAY; return state.logs.filter(l => new Date(l.date) < c); }
+function checkCleanup() {
+  const n = oldLogs().length;
+  $("banner").style.display = n ? "block" : "none";
+  if (n) $("oldText").textContent = n + " record" + (n > 1 ? "s are" : " is") + " older than 1 month. Download a backup, then delete them? Your monthly totals and a comparison summary are kept.";
+}
+function toCSV(rows) {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  return "Date,Type,Product,Unit,Quantity,Pieces,UnitPricePHP,TotalPHP\n" + rows.map(r =>
+    [new Date(r.date).toLocaleString(), r.type, r.name, r.unit, r.qty, r.pieces, r.unitPrice, r.total].map(q).join(",")).join("\n");
+}
+async function download(rows, name) {
+  try {
+    const d = typeof claude !== "undefined" ? await claude.use("downloads") : null;
+    if (!d) { alert("Saving files isn’t available in this view. Open the page in a browser, signed in to claude.ai."); return false; }
+    await d.save({ filename: name, data: toCSV(rows) }); toast("File saved");
+    return true;
+  } catch (e) {
+    if (!e || e.code !== "declined") alert("Couldn’t save the file. Please try again.");
+    return false;
+  }
+}
+$("btnBackupDel").onclick = async () => {
+  const old = oldLogs(); if (!(await download(old, "egg-archive-" + new Date().toISOString().slice(0, 10) + ".csv"))) return;
+  ask("Delete old records", "Backup saved. Delete " + old.length + " old record(s) now?", "Delete", () => {
+    const c = Date.now() - 30 * DAY; toast("Old records deleted"); state.prev = sumLogs(old); state.logs = state.logs.filter(l => new Date(l.date) >= c); save(); checkCleanup();
+  });
+};
+$("btnKeep").onclick = () => { $("banner").style.display = "none"; };
+$("btnExport").onclick = () => download(state.logs, "egg-all-records.csv");
+$("traySize").onchange = e => { const v = parseInt(e.target.value, 10); if (v > 0) { state.traySize = v; save(); } };
+
+$("btnAdd").onclick = () => {
+  const name = $("nName").value.trim(), tp = parseFloat($("nTray").value), pp = parseFloat($("nPiece").value), st = parseFloat($("nStock").value) || 0;
+  if (!name || isNaN(tp) || isNaN(pp)) return alert("Enter a name, a tray price and a piece price.");
+  if (state.products.some(p => p.name === name)) return alert(name + " is already in your list. Use Edit to change its price or stock.");
+  state.products.push({ id: "p" + Date.now(), name, cost: parseFloat($("nCost").value) || 0, trayPrice: tp, piecePrice: pp, stock: Math.round(st * ($("nUnit").value === "piece" ? 1 : TS())), low: TS() * 2 });
+  ["nTray", "nPiece", "nCost"].forEach(i => $(i).value = ""); $("nStock").value = 0; save(); toast(name + " added to your products");
+};
+function openEdit(id) {
+  const p = state.products.find(x => x.id === id); if (!p) return; editId = id;
+  $("eName").value = p.name; $("eTray").value = p.trayPrice; $("ePiece").value = p.piecePrice; $("eAdd").value = 0; $("eMode").value = "add"; $("eUnit").value = "tray"; $("eLow").value = p.low; $("eCost").value = p.cost || "";
+  $("dlgEdit").showModal();
+}
+$("eCancel").onclick = () => $("dlgEdit").close();
+$("eSave").onclick = () => {
+  const p = state.products.find(x => x.id === editId); if (!p) return;
+  const tp = parseFloat($("eTray").value), pp = parseFloat($("ePiece").value);
+  if (!$("eName").value.trim() || isNaN(tp) || isNaN(pp)) return alert("Name and both prices are required.");
+  p.name = $("eName").value.trim(); p.trayPrice = tp; p.piecePrice = pp;
+  p.stock = Math.max(0, p.stock + ($("eMode").value === "remove" ? -1 : 1) * Math.round(Math.abs(parseFloat($("eAdd").value) || 0) * ($("eUnit").value === "piece" ? 1 : TS())));
+  p.low = parseInt($("eLow").value, 10) || 0; p.cost = parseFloat($("eCost").value) || 0;
+  $("dlgEdit").close(); save(); toast("Changes saved");
+};
+function removeProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (p) ask("Remove product", "Remove " + p.name + "? Past sales stay in your records.", "Remove", () => { state.products = state.products.filter(x => x.id !== id); toast("Product removed"); save(); });
+}
+$("btnTx").onclick = () => {
+  const type = $("txType").value, unit = $("txUnit").value, qty = parseInt($("txQty").value, 10);
+  const p = state.products.find(x => x.id === $("txProduct").value);
+  if (!p || !(qty > 0)) return alert("Pick a product and a quantity.");
+  const pieces = unit === "tray" ? qty * TS() : qty;
+  if (pieces > p.stock) return alert("Not enough stock. " + p.name + " has " + p.stock + " eggs left.");
+  const price = unit === "tray" ? p.trayPrice : p.piecePrice;
+  $("cTitle").textContent = type === "sale" ? "Confirm sale" : "Confirm broken or expired eggs";
+  $("cBody").textContent = p.name + "\n" + qty + " " + unit + (qty > 1 ? "s" : "") + " (" + pieces + " eggs)" + (type === "sale" ? "\nTotal: " + peso(qty * price) : "\nNo revenue. Stock only.");
+  $("cOk").textContent = type === "sale" ? "Confirm sale" : "Confirm loss";
+  $("dlgConfirm").showModal();
+};
+$("cNo").onclick = () => $("dlgConfirm").close();
+window.alert = msg => { $("mBody").textContent = msg; $("dlgMsg").showModal(); };
+$("mOk").onclick = () => $("dlgMsg").close();
+function toast(msg) {
+  const t = $("toast"); t.textContent = "✓ " + msg; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function sumLogs(ls) {
+  const s = { rev: 0, cost: 0, sold: 0, lost: 0, from: Infinity, to: 0 };
+  ls.forEach(l => { const t = new Date(l.date).getTime(); s.from = Math.min(s.from, t); s.to = Math.max(s.to, t); s.cost += (l.costPerPiece || 0) * l.pieces; if (l.type === "sale") { s.rev += l.total; s.sold += l.pieces; } else s.lost += l.pieces; });
+  return s;
+}
+function bump(l, sign) {
+  const d = new Date(l.date), key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  const m = state.monthly[key] || (state.monthly[key] = { rev: 0, cogs: 0, lossCost: 0, sold: 0, lost: 0 });
+  const c = (l.costPerPiece || 0) * l.pieces;
+  if (l.type === "sale") { m.rev += sign * l.total; m.cogs += sign * c; m.sold += sign * l.pieces; }
+  else { m.lossCost += sign * c; m.lost += sign * l.pieces; }
+}
+if (!state.monthly) { state.monthly = {}; state.logs.forEach(l => bump(l, 1)); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function ask(title, msg, okLabel, onYes) {
+  $("aTitle").textContent = title; $("aBody").textContent = msg; $("aOk").textContent = okLabel;
+  $("aOk").onclick = () => { $("dlgAsk").close(); onYes(); };
+  $("dlgAsk").showModal();
+}
+$("aNo").onclick = () => $("dlgAsk").close();
+$("cOk").onclick = () => { $("dlgConfirm").close(); commitTx(); };
+function undoTx(id) {
+  const l = state.logs.find(x => x.id === id); if (!l) return;
+  ask("Undo entry", "Undo this " + (l.type === "sale" ? "sale" : "loss") + " of " + l.qty + " " + l.unit + (l.qty > 1 ? "s" : "") + " of " + l.name + "? The eggs will be added back to your stock.", "Undo", () => doUndo(id));
+}
+function doUndo(id) {
+  const l = state.logs.find(x => x.id === id); if (!l) return;
+  
+  const p = state.products.find(x => x.id === l.productId) || state.products.find(x => x.name === l.name);
+  bump(l, -1); state.logs = state.logs.filter(x => x.id !== id);
+  if (p) p.stock += l.pieces; toast("Entry undone, stock restored");
+  save();
+  if (!p) alert("That product is no longer in your list, so only the record was removed.");
+}
+function commitTx() {
+  const type = $("txType").value, unit = $("txUnit").value, qty = parseInt($("txQty").value, 10);
+  const p = state.products.find(x => x.id === $("txProduct").value);
+  if (!p || !(qty > 0)) return alert("Pick a product and a quantity.");
+  const pieces = unit === "tray" ? qty * TS() : qty;
+  if (pieces > p.stock) return alert("Not enough stock. " + p.name + " has " + p.stock + " eggs left.");
+  const unitPrice = unit === "tray" ? p.trayPrice : p.piecePrice;
+  p.stock -= pieces;
+  state.logs.unshift({ id: "t" + Date.now(), date: new Date().toISOString(), type, productId: p.id, name: p.name, unit, qty, pieces, costPerPiece: (p.cost || 0) / TS(),
+    unitPrice: type === "sale" ? unitPrice : 0, total: type === "sale" ? qty * unitPrice : 0, lossValue: type === "loss" ? pieces * p.piecePrice : 0 });
+  bump(state.logs[0], 1); $("txQty").value = 1; save();
+  const lg = state.logs[0];
+  toast((lg.type === "sale" ? "Sale saved: " : "Loss saved: ") + lg.qty + " " + lg.unit + (lg.qty > 1 ? "s" : "") + " of " + lg.name + (lg.type === "sale" ? ", " + peso(lg.total) : ""));
+};
+
+function render() {
+  $("today").textContent = new Date().toLocaleDateString("en-PH", { dateStyle: "full" });
+  $("traySize").value = TS();
+  const sel = $("txProduct"), keep = sel.value;
+  sel.innerHTML = state.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  if (keep) sel.value = keep;
+  $("prodBody").innerHTML = state.products.length ? state.products.map(p => {
+    const t = Math.floor(p.stock / TS()), l = p.stock % TS(), isLow = p.stock <= p.low;
+    return `<tr><td><strong>${esc(p.name)}</strong></td>
+      <td>${peso(p.trayPrice)} / tray<br><small>${peso(p.piecePrice)} / piece</small>${p.cost ? `<br><small>Cost ${peso(p.cost)} / tray</small>` : ""}</td>
+      <td class="${isLow ? "low" : ""}">${t} trays, ${l} pcs<br><small>${p.stock} eggs${isLow ? " · running low" : ""}</small></td>
+      <td><div class="acts"><button class="ghost sm" data-edit="${esc(p.id)}">Edit</button><button class="warn sm" data-del="${esc(p.id)}">Remove</button></div></td></tr>`;
+  }).join("") : `<tr><td colspan="4" class="empty">No products yet. Add your first one above.</td></tr>`;
+  const cut = Date.now() - 30 * DAY, recent = state.logs.filter(l => new Date(l.date) >= cut);
+  let rev = 0, sold = 0, lost = 0, lostVal = 0; const by = {};
+  recent.forEach(l => { if (l.type === "sale") { rev += l.total; sold += l.pieces; by[l.name] = (by[l.name] || 0) + l.total; } else { lost += l.pieces; lostVal += l.lossValue || 0; } });
+  $("rev").textContent = peso(rev);
+  $("sold").textContent = sold + " eggs sold (about " + (sold / TS()).toFixed(1) + " trays)";
+  $("loss").textContent = lost + " eggs";
+  $("lossValue").textContent = lost ? "About " + peso(lostVal) + " at piece prices" : "Nothing logged";
+  let cogs = 0, lossCost = 0, missing = false;
+  recent.forEach(l => { const c = (l.costPerPiece || 0) * l.pieces; if (!l.costPerPiece) missing = true; if (l.type === "sale") cogs += c; else lossCost += c; });
+  const profit = rev - cogs - lossCost;
+  const prow = (a, b, cls) => `<tr><td>${a}</td><td class="${cls || ""}" style="text-align:right">${b}</td></tr>`;
+  $("plBody").innerHTML = prow("Revenue (sales)", peso(rev)) + prow("Cost of eggs sold", "− " + peso(cogs)) + prow("Broken or expired (at cost)", "− " + peso(lossCost)) + prow("<strong>" + (profit >= 0 ? "Profit" : "Loss") + "</strong>", "<strong>" + peso(Math.abs(profit)) + "</strong>", profit < 0 ? "low" : "");
+  $("plNote").textContent = !recent.length ? "No activity in the last 30 days yet." : missing ? "Some entries have no cost price, so profit may look higher than it really is. Use Edit on a product to add its cost per tray." : "Margin: " + (rev ? Math.round(profit / rev * 100) : 0) + "%";
+  $("plText").textContent = (profit >= 0 ? "You made a profit of " + peso(profit) + ". " : "Your sales didn’t cover your costs. You lost " + peso(-profit) + ". ") + (lost ? "Broken or expired: " + lost + " eggs, " + (lossCost > 0 ? "costing you " + peso(lossCost) : "about " + peso(lostVal) + " at your selling price") + "." : "No broken or expired eggs.");
+  const oldL = oldLogs(), prev = oldL.length ? sumLogs(oldL) : (state.prev || null);
+  const fmtD = t => new Date(t).toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+  if (!prev) {
+    $("cmpPrevHead").textContent = "Previous"; $("cmpNote").textContent = "";
+    $("cmpBody").innerHTML = `<tr><td colspan="4" class="empty">Nothing to compare yet. After 30 days of records, this shows how your last 30 days compare with the period before it.</td></tr>`;
+  } else {
+    $("cmpPrevHead").textContent = "Previous (" + fmtD(prev.from) + " to " + fmtD(prev.to) + ")";
+    const pProfit = prev.rev - prev.cost, cost = cogs + lossCost;
+    const chg = (a, b, money) => { const d = a - b; if (!d) return "No change"; const pc = b ? " (" + (d > 0 ? "+" : "") + Math.round(d / Math.abs(b) * 100) + "%)" : ""; return (d > 0 ? "Up " : "Down ") + (money ? peso(Math.abs(d)) : Math.abs(d) + " eggs") + pc; };
+    const r = (n, a, b, money) => `<tr><td>${n}</td><td>${money ? peso(a) : a + " eggs"}</td><td>${money ? peso(b) : b + " eggs"}</td><td>${chg(a, b, money)}</td></tr>`;
+    $("cmpBody").innerHTML = r("Revenue", rev, prev.rev, true) + r("Eggs sold", sold, prev.sold) + r("Eggs lost", lost, prev.lost) + r("Cost", cost, prev.cost, true) + r("Profit", profit, pProfit, true);
+    $("cmpNote").textContent = oldL.length ? "The previous period is the older records waiting to be deleted. A summary of them is saved when you delete them." : "This summary was saved when you last deleted old records.";
+  }
+  let sTot = 0;
+  $("stockBox").innerHTML = state.products.length ? `<table><thead><tr><th>Product</th><th>Trays left</th><th>Loose pieces</th><th>Total pieces</th></tr></thead><tbody>` + state.products.map(p => {
+    const t = Math.floor(p.stock / TS()), lp = p.stock % TS(), c = p.stock <= p.low ? "low" : ""; sTot += p.stock;
+    return `<tr><td><strong>${esc(p.name)}</strong></td><td class="${c}">${t}</td><td class="${c}">${lp}</td><td class="${c}">${p.stock}${c ? " · running low" : ""}</td></tr>`;
+  }).join("") + `<tr><td><strong>All eggs</strong></td><td><strong>${Math.floor(sTot / TS())}</strong></td><td><strong>${sTot % TS()}</strong></td><td><strong>${sTot}</strong></td></tr></tbody></table><small style="color:var(--mute)">1 tray = ${TS()} pieces. “Loose pieces” are the eggs left over after counting full trays.</small>` : `<div class="empty">No products yet.</div>`;
+  const keys = Object.keys(state.monthly || {}).sort().reverse(), T = { rev: 0, cost: 0, sold: 0, lost: 0 };
+  $("allBody").innerHTML = keys.length ? keys.map(k => {
+    const m = state.monthly[k], cost = m.cogs + m.lossCost; T.rev += m.rev; T.cost += cost; T.sold += m.sold; T.lost += m.lost;
+    const [y, mo] = k.split("-"), label = new Date(+y, +mo - 1, 1).toLocaleDateString("en-PH", { month: "short", year: "numeric" });
+    return `<tr><td>${label}</td><td>${m.sold}</td><td>${m.lost}</td><td>${peso(m.rev)}</td><td>${peso(cost)}</td><td>${peso(m.rev - cost)}</td></tr>`;
+  }).join("") + `<tr><td><strong>Total</strong></td><td><strong>${T.sold}</strong></td><td><strong>${T.lost}</strong></td><td><strong>${peso(T.rev)}</strong></td><td><strong>${peso(T.cost)}</strong></td><td><strong>${peso(T.rev - T.cost)}</strong></td></tr>` : `<tr><td colspan="6" class="empty">No data yet.</td></tr>`;
+  const ent = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  $("breakdown").className = ent.length ? "" : "empty";
+  $("breakdown").innerHTML = ent.length ? ent.map(([n, a]) => { const pc = rev ? Math.round(a / rev * 100) : 0;
+    return `<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between"><span>${esc(n)}</span><span>${peso(a)} (${pc}%)</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; }).join("") : "No sales yet.";
+  $("logBody").innerHTML = state.logs.length ? state.logs.slice(0, 20).map(l => `<tr><td>${new Date(l.date).toLocaleDateString("en-PH")}</td>
+    <td>${l.type === "sale" ? "Sale" : "Broken or expired"}</td><td>${esc(l.name)}</td><td>${l.qty} ${l.unit}${l.qty > 1 ? "s" : ""}</td>
+    <td>${l.type === "sale" ? peso(l.total) : "–"}</td><td><button class="ghost sm" data-undo="${esc(l.id)}">Undo</button></td></tr>`).join("") : `<tr><td colspan="6" class="empty">No activity yet. Record your first sale above.</td></tr>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit) openEdit(b.dataset.edit); if (b.dataset.del) removeProduct(b.dataset.del); if (b.dataset.undo) undoTx(b.dataset.undo);
+});
+function applyTheme(t) {
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  syncSwitch();
+}
+let theme = "auto"; try { theme = localStorage.getItem("egg_theme") || "auto"; } catch (e) {}
+applyTheme(theme);
+function syncSwitch() {
+  const t = document.documentElement.dataset.theme;
+  const dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+  $("themeBtn").setAttribute("aria-pressed", String(dark));
+  return dark;
+}
+$("themeBtn").onclick = () => { const t = syncSwitch() ? "light" : "dark"; applyTheme(t); try { localStorage.setItem("egg_theme", t); } catch (err) {} };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncSwitch);
+render(); checkCleanup();
+
+var syncRef = null, pushTimer = null;
+function setSync(t) { $("syncState").textContent = t; }
+function queuePush() {
+  if (!syncRef) return;
+  clearTimeout(pushTimer); setSync("Cloud sync: saving…");
+  pushTimer = setTimeout(async () => {
+    try { await syncRef.set({ json: JSON.stringify(state), updatedAt: state.updatedAt }); setSync("Cloud sync: on. Your data is saved to your account."); }
+    catch (e) { setSync("Cloud sync: couldn’t save. It will retry on your next entry."); }
+  }, 600);
+}
+function readRemote(snap) { if (!snap.exists) return null; try { return JSON.parse(snap.data().json); } catch (e) { return null; } }
+function adopt(remote) {
+  state = remote; if (!state.monthly) state.monthly = {};
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  render(); checkCleanup();
+}
+async function initSync() {
+  try {
+    const has = typeof claude !== "undefined";
+    const db = has ? await claude.use("db") : null, user = has ? await claude.use("user") : null;
+    const id = user ? await user.id() : null;
+    if (!db || !id) { setSync("Cloud sync: not available here, so your data is saved on this device only. Sign in to claude.ai to turn it on."); return; }
+    const ref = db.doc("data/users/" + id + "/state"), remote = readRemote(await ref.get());
+    const rT = remote ? (remote.updatedAt || 0) : 0;
+    if (remote && rT > (state.updatedAt || 0)) { adopt(remote); setSync("Cloud sync: on. Loaded your data from your account."); syncRef = ref; }
+    else {
+      syncRef = ref;
+      if (!remote || (state.updatedAt || 0) > rT) { if (!state.updatedAt) state.updatedAt = Date.now(); queuePush(); }
+      else setSync("Cloud sync: on. Your data is saved to your account.");
+    }
+    ref.onSnapshot(snap => {
+      const r = readRemote(snap);
+      if (r && (r.updatedAt || 0) > (state.updatedAt || 0)) { adopt(r); setSync("Cloud sync: updated from another device."); }
+    });
+  } catch (e) { setSync("Cloud sync: not available right now. Your data is saved on this device only."); }
+}
+initSync();
+</script>
+</body>
+</html>
